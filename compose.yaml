@@ -1,0 +1,25 @@
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: payment
+      MYSQL_USER: payment
+      MYSQL_PASSWORD: payment
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-upayment", "-ppayment"]
+      interval: 3s
+      retries: 30
+
+  app:
+    build: .
+    environment:
+      DB_URL: jdbc:mysql://db:3306/payment
+      DEMO_API_KEY: demo-key
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
