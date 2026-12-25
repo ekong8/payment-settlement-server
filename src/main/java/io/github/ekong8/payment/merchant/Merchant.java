@@ -26,6 +26,12 @@ public class Merchant {
     @Column(length = 64)
     private String apiKeyHash;
 
+    /** 결제통보를 받을 주소. 없으면 통보하지 않습니다. */
+    private String notifyUrl;
+
+    /** 통보 서명에 쓰는 비밀키. 서명할 때 원문이 필요해 해시로 저장할 수 없습니다. */
+    private String notifySecret;
+
     protected Merchant() {
     }
 
@@ -33,6 +39,23 @@ public class Merchant {
         this.mid = mid;
         this.name = name;
         this.apiKeyHash = apiKeyHash;
+    }
+
+    public void receiveNotifications(String url, String secret) {
+        this.notifyUrl = url;
+        this.notifySecret = secret;
+    }
+
+    public boolean receivesNotifications() {
+        return notifyUrl != null;
+    }
+
+    public String getNotifyUrl() {
+        return notifyUrl;
+    }
+
+    public String getNotifySecret() {
+        return notifySecret;
     }
 
     public Long getId() {

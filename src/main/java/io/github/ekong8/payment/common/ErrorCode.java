@@ -9,7 +9,8 @@ public enum ErrorCode {
     ORDER_AMOUNT_MISMATCH(HttpStatus.CONFLICT, "같은 주문번호로 다른 금액이 요청되었습니다."),
     NOT_CANCELABLE(HttpStatus.CONFLICT, "취소할 수 없는 상태의 결제입니다."),
     CANCEL_AMOUNT_EXCEEDED(HttpStatus.CONFLICT, "취소할 수 있는 금액보다 큽니다."),
-    CANCEL_ID_REUSED(HttpStatus.CONFLICT, "같은 취소 번호로 다른 금액이 요청되었습니다.");
+    CANCEL_ID_REUSED(HttpStatus.CONFLICT, "같은 취소 번호로 다른 금액이 요청되었습니다."),
+    NOTIFICATION_NOT_RESENDABLE(HttpStatus.CONFLICT, "다시 보낼 수 있는 통보가 없습니다.");
 
     private final HttpStatus status;
     private final String message;

@@ -21,6 +21,9 @@ server:
 app:
   # 값이 있으면 시작할 때 체험용 가맹점을 만듭니다.
   demo-api-key: ${DEMO_API_KEY:}
+  # 체험용 가맹점이 결제통보를 받을 주소와 서명용 비밀키
+  demo-notify-url: ${DEMO_NOTIFY_URL:}
+  demo-notify-secret: ${DEMO_NOTIFY_SECRET:}
 
 springdoc:
   swagger-ui:

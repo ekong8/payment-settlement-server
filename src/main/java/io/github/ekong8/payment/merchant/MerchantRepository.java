@@ -7,5 +7,5 @@ public interface MerchantRepository extends JpaRepository<Merchant, Long> {
 
     Optional<Merchant> findByApiKeyHash(String apiKeyHash);
 
-    boolean existsByMid(String mid);
+    Optional<Merchant> findByMid(String mid);
 }
