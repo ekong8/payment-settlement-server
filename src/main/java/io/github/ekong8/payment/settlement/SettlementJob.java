@@ -1,6 +1,7 @@
 package io.github.ekong8.payment.settlement;
 
 import java.time.LocalDate;
+import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -20,7 +21,11 @@ public class SettlementJob {
         this.creator = creator;
     }
 
-    /** 매시 10분에 확인합니다. 이미 만든 정산은 건너뛰므로 여러 번 실행돼도 괜찮습니다. */
+    /**
+     * 서버가 켜질 때 한 번, 그 뒤로 매시 10분에 확인합니다. 이미 만든 정산은 건너뛰므로 여러 번 실행돼도 괜찮습니다.
+     * 무료 서버는 접속이 없으면 꺼지므로, 켜질 때 확인하지 않으면 정산이 계속 밀릴 수 있습니다.
+     */
+    @Scheduled(initialDelay = 3, timeUnit = TimeUnit.SECONDS)
     @Scheduled(cron = "0 10 * * * *", zone = BusinessDays.ZONE_ID)
     void run() {
         settleUntil(BusinessDays.today().minusDays(1));
