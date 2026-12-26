@@ -16,7 +16,7 @@ services:
   app:
     build: .
     environment:
-      DB_URL: jdbc:mysql://db:3306/payment
+      DB_HOST: db
       DEMO_API_KEY: demo-key
     ports:
       - "8080:8080"

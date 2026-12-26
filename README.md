@@ -8,12 +8,17 @@
 
 > 실제 돈이 오가지 않는 모의 결제 서버입니다. 카드번호는 받지도, 저장하지도 않습니다.
 
+![관리 화면](docs/console.png)
+
+첫 화면에서 **체험용으로 들어가기**를 누르면 테스트 결제, 부분 취소, 결제통보, 정산 금액을 바로 확인할 수 있습니다.
+
 ## 진행 상황
 
 - [x] 1단계: 결제 승인, 조회, 부분 취소
 - [x] 2단계: 가맹점에 결제통보 보내기 (서명, 실패하면 다시 보내기)
 - [x] 3단계: 수수료 계산과 정산
-- [ ] 4단계: 관리 화면, [밀키트 쇼핑몰](https://github.com/ekong8/Meal-kit-Website) 연결
+- [x] 4단계: 관리 화면
+- [ ] 5단계: [밀키트 쇼핑몰](https://github.com/ekong8/Meal-kit-Website) 연결
 
 ## 해결한 문제
 
@@ -41,11 +46,14 @@
 | 메서드 | 주소 | 기능 |
 | --- | --- | --- |
 | POST | `/v1/payments` | 결제 승인 |
+| GET | `/v1/payments?page=0` | 결제 목록 (최근 20건씩) |
 | GET | `/v1/payments/{tid}` | 결제 조회 |
 | POST | `/v1/payments/{tid}/cancels` | 전액 또는 부분 취소 |
 | GET | `/v1/payments/{tid}/notifications` | 통보 내역 조회 |
 | POST | `/v1/notifications/{eventId}/resend` | 통보 다시 보내기 |
 | GET | `/v1/settlements?from=2026-12-01&to=2026-12-31` | 정산 내역 조회 |
+| GET | `/v1/settlements/upcoming` | 정산 예정 금액 |
+| GET | `/v1/me` | 내 가맹점 정보 |
 
 ```bash
 curl http://localhost:8080/v1/payments \
@@ -131,6 +139,7 @@ SettlementJob         → SettlementCreator  → 일별 정산
 | `notification` | 결제통보 저장, 전송, 다시 보내기 |
 | `settlement` | 수수료 계산, 일별 정산 |
 | `common` | 오류 응답, 웹 설정, 자동 실행 설정 |
+| `resources/static` | 관리 화면 (HTML, CSS, JavaScript) |
 | `resources/db/migration` | 테이블 생성 SQL (Flyway) |
 
 ## 실행 방법
@@ -138,15 +147,16 @@ SettlementJob         → SettlementCreator  → 일별 정산
 Docker가 있으면 한 번에 실행할 수 있습니다.
 
 ```bash
-docker compose up --build    # http://localhost:8080/docs
+docker compose up --build    # http://localhost:8080
 ```
 
-`/docs`에서 **Authorize**를 누르고 `demo-key`를 넣으면 됩니다.
+API 문서(`/docs`)에서는 **Authorize**를 누르고 `demo-key`를 넣으면 됩니다.
 
 | 환경 변수 | 설명 |
 | --- | --- |
-| `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | MySQL 접속 정보 |
-| `DEMO_API_KEY` | 체험용 가맹점의 API 키. 비워 두면 만들지 않음 |
+| `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD` | MySQL 접속 정보 |
+| `DB_SSL_MODE` | TLS 설정. TiDB Cloud는 `VERIFY_IDENTITY` |
+| `DEMO_API_KEY` | 체험용 가맹점의 API 키. 관리 화면에서 공개되므로 체험용으로만 사용. 비워 두면 만들지 않음 |
 | `DEMO_NOTIFY_URL`, `DEMO_NOTIFY_SECRET` | 체험용 가맹점이 통보받을 주소와 서명용 비밀키 |
 
 ## 테스트
@@ -158,7 +168,17 @@ docker compose up -d db
 ./mvnw test    # Windows: .\mvnw.cmd test
 ```
 
-실제 MySQL에 연결해 26개 항목을 검사합니다. GitHub에 올리면 GitHub Actions에서도 자동으로 실행됩니다.
+실제 MySQL에 연결해 28개 항목을 검사합니다. GitHub에 올리면 GitHub Actions에서도 자동으로 실행됩니다.
+
+## 배포
+
+[Render](https://render.com) 무료 서버와 [TiDB Cloud](https://tidbcloud.com)(MySQL 호환 DB)에 맞춰 `render.yaml`과 `Dockerfile`을 준비했습니다.
+무료 서버는 CPU가 느려 시작이 오래 걸리므로, 이미지를 만들 때 클래스 정보를 미리 저장(CDS)하고 JVM 설정을 줄였습니다.
+
+| 개발 환경에서 측정 | 기본 설정 | 적용 후 |
+| --- | --- | --- |
+| 시작에 쓴 CPU 시간 | 19.1초 | 4.7초 |
+| 최대 메모리 | 379MB | 278MB |
 
 ## AI 활용
 

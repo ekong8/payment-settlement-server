@@ -8,12 +8,16 @@ import io.github.ekong8.payment.notification.NotificationType;
 import io.github.ekong8.payment.settlement.SettlementRecorder;
 import java.time.Instant;
 import java.util.UUID;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class PaymentService {
+
+    private static final int PAGE_SIZE = 20;
 
     private final PaymentRepository payments;
     private final PaymentCancelRepository cancels;
@@ -82,6 +86,12 @@ public class PaymentService {
     public Payment get(Long merchantId, String tid) {
         return payments.findByMerchantIdAndTid(merchantId, tid)
                 .orElseThrow(() -> new ApiException(ErrorCode.PAYMENT_NOT_FOUND));
+    }
+
+    /** 최근 결제부터 20건씩 */
+    @Transactional(readOnly = true)
+    public Slice<Payment> list(Long merchantId, int page) {
+        return payments.findByMerchantIdOrderByIdDesc(merchantId, PageRequest.of(page, PAGE_SIZE));
     }
 
     private static String newTid() {

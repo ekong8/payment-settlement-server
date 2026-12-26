@@ -126,6 +126,10 @@ public class Payment {
         return feeRateBp;
     }
 
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
     public Instant getApprovedAt() {
         return approvedAt;
     }

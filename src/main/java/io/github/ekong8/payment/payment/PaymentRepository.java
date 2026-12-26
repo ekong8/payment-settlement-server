@@ -3,6 +3,8 @@ package io.github.ekong8.payment.payment;
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.util.Optional;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
@@ -11,6 +13,8 @@ import org.springframework.data.jpa.repository.Query;
 public interface PaymentRepository extends JpaRepository<Payment, Long> {
 
     Optional<Payment> findByMerchantIdAndTid(Long merchantId, String tid);
+
+    Slice<Payment> findByMerchantIdOrderByIdDesc(Long merchantId, Pageable pageable);
 
     /**
      * 처음 보는 주문이면 저장하고, 이미 있는 주문이면 아무것도 바꾸지 않습니다.

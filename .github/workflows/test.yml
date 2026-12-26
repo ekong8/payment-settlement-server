@@ -27,4 +27,8 @@ jobs:
           java-version: 21
           cache: maven
       - run: ./mvnw -B test
-      - run: docker build .
+      - run: docker build -t app .
+      - name: 만든 이미지가 실제로 켜지는지 확인
+        run: |
+          docker run -d --name app --network host -e DB_HOST=127.0.0.1 -e DEMO_API_KEY=demo-key app
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors -H "X-API-KEY: demo-key" http://localhost:8080/v1/me || (docker logs app; exit 1)

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>가맹점 결제·정산</title>
+  <meta name="description" content="결제, 결제통보, 정산을 한눈에 보는 가맹점 관리 화면">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="bar">
+    <span class="brand">가맹점 결제·정산</span>
+    <span id="merchant-name" class="merchant"></span>
+    <nav>
+      <a href="docs">API 문서</a>
+      <a href="https://github.com/ekong8/payment-settlement-server">GitHub</a>
+      <button id="logout" class="link" hidden>나가기</button>
+    </nav>
+  </header>
+
+  <main id="login" class="login" hidden>
+    <h1>결제부터 정산까지,<br>한 장의 전표로</h1>
+    <p>카드 결제를 승인하고 취소하면 가맹점에 통보하고, 수수료를 뺀 정산 금액을 계산하는 모의 결제 서버입니다. 실제 돈은 오가지 않습니다.</p>
+    <button id="demo" class="primary large">체험용으로 들어가기</button>
+    <form id="login-form">
+      <label for="api-key">가지고 있는 API 키로 들어가기</label>
+      <div class="inline">
+        <input id="api-key" type="password" autocomplete="off" required>
+        <button>확인</button>
+      </div>
+      <p id="login-error" class="error" role="alert"></p>
+    </form>
+  </main>
+
+  <main id="console" class="console" hidden>
+    <section class="upcoming" aria-label="정산 예정 금액">
+      <h2>지금 정산하면</h2>
+      <dl id="upcoming"></dl>
+      <p id="terms" class="note"></p>
+    </section>
+
+    <div class="board">
+      <section class="list">
+        <div class="toolbar">
+          <div role="tablist" class="tabs">
+            <button role="tab" id="tab-payments" aria-controls="payments" aria-selected="true">결제</button>
+            <button role="tab" id="tab-settlements" aria-controls="settlements" aria-selected="false">정산</button>
+          </div>
+          <button id="open-pay" class="primary">테스트 결제하기</button>
+        </div>
+        <div id="payments" role="tabpanel" aria-labelledby="tab-payments">
+          <table>
+            <thead><tr><th>결제 시각</th><th>상품</th><th class="num">금액</th><th>상태</th></tr></thead>
+            <tbody id="payment-rows"></tbody>
+          </table>
+          <p id="payments-empty" class="empty" hidden>아직 결제가 없습니다. 테스트 결제를 해 보세요.</p>
+          <button id="more" hidden>이전 결제 더 보기</button>
+        </div>
+        <div id="settlements" role="tabpanel" aria-labelledby="tab-settlements" hidden>
+          <table>
+            <thead><tr><th>거래일</th><th class="num">결제</th><th class="num">취소</th><th class="num">수수료·부가세</th><th class="num">이월</th><th class="num">지급액</th><th>지급 예정일</th></tr></thead>
+            <tbody id="settlement-rows"></tbody>
+          </table>
+          <p id="settlements-empty" class="empty" hidden>아직 정산이 없습니다. 오늘 결제한 금액은 내일 0시 10분 이후 정산됩니다.</p>
+        </div>
+      </section>
+
+      <aside id="slip" class="slip" tabindex="-1" aria-live="polite" aria-label="결제 전표">
+        <p class="empty">결제를 선택하면 전표가 여기에 나옵니다.</p>
+      </aside>
+    </div>
+  </main>
+
+  <dialog id="pay-dialog" aria-labelledby="pay-title">
+    <form id="pay-form" method="dialog">
+      <h2 id="pay-title">테스트 결제</h2>
+      <label>상품명<input name="productName" value="불고기 밀키트" maxlength="100" required></label>
+      <label>금액(원)<input name="amount" type="number" min="100" max="10000000" value="15000" required></label>
+      <fieldset>
+        <legend>카드 상황</legend>
+        <label><input type="radio" name="card" value="SUCCESS" checked> 정상 승인</label>
+        <label><input type="radio" name="card" value="LIMIT_EXCEEDED"> 한도 초과</label>
+        <label><input type="radio" name="card" value="EXPIRED"> 유효기간 지남</label>
+      </fieldset>
+      <p id="pay-error" class="error" role="alert"></p>
+      <div class="actions">
+        <button type="button" id="close-pay">닫기</button>
+        <button class="primary">결제하기</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>

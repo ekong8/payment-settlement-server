@@ -12,6 +12,7 @@ public record PaymentResponse(
         long remainingAmount,
         String approveNo,
         String declineReason,
+        Instant createdAt,
         Instant approvedAt) {
 
     static PaymentResponse from(Payment payment) {
@@ -25,6 +26,7 @@ public record PaymentResponse(
                 payment.remainingAmount(),
                 payment.getApproveNo(),
                 payment.getDeclineReason(),
+                payment.getCreatedAt(),
                 payment.getApprovedAt());
     }
 }

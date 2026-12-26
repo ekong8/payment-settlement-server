@@ -158,6 +158,18 @@ class SettlementTest {
     }
 
     @Test
+    @DisplayName("정산 예정 금액은 저장하지 않고 계산만 한다")
+    void upcoming() throws Exception {
+        pay("ORDER-1", 10000, null);
+        for (int i = 0; i < 2; i++) {
+            mvc.perform(get("/v1/settlements/upcoming").header("X-API-KEY", apiKey))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.payoutAmount").value(9670));
+        }
+        settlement(BusinessDays.today()).andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
     @DisplayName("날짜 형식이 틀리면 400을 받는다")
     void invalidDate() throws Exception {
         mvc.perform(get("/v1/settlements").param("from", "12월").param("to", "2026-12-31").header("X-API-KEY", apiKey))

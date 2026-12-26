@@ -176,6 +176,23 @@ class PaymentApiTest {
     }
 
     @Test
+    @DisplayName("내 결제만 최근 것부터 20건씩 조회한다")
+    void list() throws Exception {
+        for (int i = 1; i <= 21; i++) {
+            pay("ORDER-" + i, 15000, "SUCCESS");
+        }
+        mvc.perform(get("/v1/payments").header("X-API-KEY", apiKey))
+                .andExpect(jsonPath("$.payments.length()").value(20))
+                .andExpect(jsonPath("$.payments[0].orderNo").value("ORDER-21"))
+                .andExpect(jsonPath("$.hasNext").value(true));
+        mvc.perform(get("/v1/payments").param("page", "1").header("X-API-KEY", apiKey))
+                .andExpect(jsonPath("$.payments.length()").value(1))
+                .andExpect(jsonPath("$.hasNext").value(false));
+        mvc.perform(get("/v1/payments").header("X-API-KEY", newMerchant()))
+                .andExpect(jsonPath("$.payments.length()").value(0));
+    }
+
+    @Test
     @DisplayName("잘못된 금액과 모르는 카드는 400을 받는다")
     void invalidRequest() throws Exception {
         String tid = tidOf(pay("ORDER-0", 15000, "SUCCESS"));
