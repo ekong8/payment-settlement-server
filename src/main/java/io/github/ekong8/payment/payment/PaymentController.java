@@ -32,7 +32,7 @@ public class PaymentController {
     ResponseEntity<PaymentResponse> pay(
             @Parameter(hidden = true) @RequestAttribute(ApiKeyInterceptor.MERCHANT) Merchant merchant,
             @Valid @RequestBody PayRequest request) {
-        Payment payment = paymentService.pay(merchant.getId(), request);
+        Payment payment = paymentService.pay(merchant, request);
         HttpStatus status = payment.getStatus() == PaymentStatus.DECLINED ? HttpStatus.PAYMENT_REQUIRED : HttpStatus.OK;
         return ResponseEntity.status(status).body(PaymentResponse.from(payment));
     }

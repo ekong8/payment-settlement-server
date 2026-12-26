@@ -2,8 +2,10 @@ package io.github.ekong8.payment.payment;
 
 import io.github.ekong8.payment.common.ApiException;
 import io.github.ekong8.payment.common.ErrorCode;
+import io.github.ekong8.payment.merchant.Merchant;
 import io.github.ekong8.payment.notification.NotificationRecorder;
 import io.github.ekong8.payment.notification.NotificationType;
+import io.github.ekong8.payment.settlement.SettlementRecorder;
 import java.time.Instant;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -17,18 +19,21 @@ public class PaymentService {
     private final PaymentCancelRepository cancels;
     private final CardApprover cardApprover;
     private final NotificationRecorder notifications;
+    private final SettlementRecorder settlements;
 
     public PaymentService(PaymentRepository payments, PaymentCancelRepository cancels, CardApprover cardApprover,
-            NotificationRecorder notifications) {
+            NotificationRecorder notifications, SettlementRecorder settlements) {
         this.payments = payments;
         this.cancels = cancels;
         this.cardApprover = cardApprover;
         this.notifications = notifications;
+        this.settlements = settlements;
     }
 
     /** 결제 승인. 같은 주문번호로 여러 번 요청해도 한 번만 결제됩니다. */
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public Payment pay(Long merchantId, PayRequest request) {
+    public Payment pay(Merchant merchant, PayRequest request) {
+        Long merchantId = merchant.getId();
         payments.insertIfAbsent(newTid(), merchantId, request.orderNo(), request.productName(),
                 request.amount(), Instant.now());
         Payment payment = payments.findByOrderNoForUpdate(merchantId, request.orderNo()).orElseThrow();
@@ -42,7 +47,8 @@ public class PaymentService {
 
         CardApprover.Result result = cardApprover.approve(request.card(), request.amount());
         if (result.approved()) {
-            payment.approve(result.approveNo(), Instant.now());
+            payment.approve(result.approveNo(), merchant.getFeeRateBp(), Instant.now());
+            settlements.recordPayment(merchantId, payment);
             notifications.record(merchantId, NotificationType.PAYMENT_APPROVED, payment);
         } else {
             payment.decline(result.declineReason());
@@ -67,6 +73,7 @@ public class PaymentService {
         payment.cancel(request.amount());
         cancels.save(new PaymentCancel(payment.getId(), request.cancelId(), request.amount(), request.reason(),
                 Instant.now()));
+        settlements.recordCancel(merchantId, payment, request.amount());
         notifications.record(merchantId, NotificationType.PAYMENT_CANCELED, payment);
         return payment;
     }

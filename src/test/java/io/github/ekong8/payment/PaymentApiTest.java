@@ -30,7 +30,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 /** 실제 MySQL에 연결해 API를 처음부터 끝까지 확인합니다. */
-@SpringBootTest
+@SpringBootTest(properties = "app.scheduling=false")
 @AutoConfigureMockMvc
 class PaymentApiTest {
 

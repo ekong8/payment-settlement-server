@@ -32,6 +32,12 @@ public class Merchant {
     /** 통보 서명에 쓰는 비밀키. 서명할 때 원문이 필요해 해시로 저장할 수 없습니다. */
     private String notifySecret;
 
+    /** 수수료율. 1bp = 0.01%이고, 300이면 3%입니다. */
+    private int feeRateBp = 300;
+
+    /** 거래일에서 며칠(영업일) 뒤에 지급하는지 */
+    private int settleDays = 3;
+
     protected Merchant() {
     }
 
@@ -56,6 +62,19 @@ public class Merchant {
 
     public String getNotifySecret() {
         return notifySecret;
+    }
+
+    public void changeTerms(int feeRateBp, int settleDays) {
+        this.feeRateBp = feeRateBp;
+        this.settleDays = settleDays;
+    }
+
+    public int getFeeRateBp() {
+        return feeRateBp;
+    }
+
+    public int getSettleDays() {
+        return settleDays;
     }
 
     public Long getId() {

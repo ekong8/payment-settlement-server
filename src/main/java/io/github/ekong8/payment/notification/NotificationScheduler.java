@@ -1,14 +1,10 @@
 package io.github.ekong8.payment.notification;
 
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
 
 /** 1초마다 보낼 통보가 있는지 확인합니다. */
-@Configuration
-@EnableScheduling
-@ConditionalOnProperty(name = "app.notification-scheduler", havingValue = "true", matchIfMissing = true)
+@Component
 public class NotificationScheduler {
 
     private final NotificationSender sender;

@@ -43,6 +43,9 @@ public class Payment {
 
     private String declineReason;
 
+    /** 결제할 때의 수수료율 */
+    private int feeRateBp;
+
     private Instant createdAt;
 
     private Instant approvedAt;
@@ -50,10 +53,11 @@ public class Payment {
     protected Payment() {
     }
 
-    public void approve(String approveNo, Instant now) {
+    public void approve(String approveNo, int feeRateBp, Instant now) {
         this.status = PaymentStatus.APPROVED;
         this.approveNo = approveNo;
         this.approvedAt = now;
+        this.feeRateBp = feeRateBp;
         this.declineReason = null;
     }
 
@@ -116,6 +120,10 @@ public class Payment {
 
     public String getDeclineReason() {
         return declineReason;
+    }
+
+    public int getFeeRateBp() {
+        return feeRateBp;
     }
 
     public Instant getApprovedAt() {

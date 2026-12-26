@@ -32,7 +32,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 /** 가맹점 역할의 작은 서버를 띄워 통보가 실제로 도착하는지 확인합니다. */
-@SpringBootTest(properties = "app.notification-scheduler=false")
+@SpringBootTest(properties = "app.scheduling=false")
 @AutoConfigureMockMvc
 class NotificationTest {
 
