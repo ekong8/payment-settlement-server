@@ -20,7 +20,6 @@ RUN java $JAVA_OPTS -XX:ArchiveClassesAtExit=app.jsa \
       -Dspring.flyway.enabled=false \
       -Dspring.jpa.hibernate.ddl-auto=none \
       -Dspring.jpa.properties.hibernate.boot.allow_jdbc_metadata_access=false \
-      -Dspring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQLDialect \
       -jar app.jar
 
 USER nobody
